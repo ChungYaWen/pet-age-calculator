@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狗狗年齡計算機</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="card">
+  <h1>🐶 年齡計算機</h1>
+
+  <div class="toggle">
+    <button id="dogToHuman" class="active">狗 ➜ 人</button>
+    <button id="humanToDog">人 ➜ 狗</button>
+  </div>
+
+  <input type="date" id="birthdate">
+
+  <button class="main-btn" onclick="calculate()">計算</button>
+
+  <div id="result"></div><button class="clear-btn" onclick="clearData()">清除紀錄</button>
+</div>
+</body>
+</html>
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI";
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* 卡片 */
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 320px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 浮動動畫 */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* 標題 */
+h1 {
+  color: #0077ff;
+}
+
+/* 切換按鈕 */
+.toggle {
+  display: flex;
+  margin: 15px 0;
+}
+
+.toggle button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  cursor: pointer;
+  background: #eee;
+  transition: 0.3s;
+}
+
+.toggle button.active {
+  background: #ffd43b;
+  font-weight: bold;
+}
+
+/* 輸入 */
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+/* 主按鈕 */
+.main-btn {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: #0077ff;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.main-btn:hover {
+  background: #005fcc;
+  transform: scale(1.05);
+}
+
+/* 結果 */
+#result {
+  margin-top: 20px;
+  font-size: 18px;
+  color: #333;
+}
+
+/* RWD */
+@media (max-width: 400px) {
+  .card {
+    width: 90%;
+  }
+}
+.clear-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #ccc;
+  color: #333;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.clear-btn:hover {
+  background: #ff6b6b;
+  color: white;
+}
+</style>
+<script>
+
+// 頁面載入時自動還原資料
+let mode = "dogToHuman";
+
+const btnDog = document.getElementById("dogToHuman");
+const btnHuman = document.getElementById("humanToDog");
+
+btnDog.onclick = () => switchMode("dogToHuman");
+btnHuman.onclick = () => switchMode("humanToDog");
+
+function switchMode(selected) {
+  mode = selected;
+  btnDog.classList.toggle("active", selected === "dogToHuman");
+  btnHuman.classList.toggle("active", selected === "humanToDog");
+
+  localStorage.setItem("mode", mode);
+}
+
+window.onload = function () {
+  const savedDate = localStorage.getItem("date");
+  const savedResult = localStorage.getItem("result");
+  const savedMode = localStorage.getItem("mode");
+
+  if (savedDate) document.getElementById("birthdate").value = savedDate;
+  if (savedResult) document.getElementById("result").innerText = savedResult;
+  if (savedMode) switchMode(savedMode);
+};
+// 👉 轉換公式（一定要在外面）
+function dogToHuman(age) {
+  if (age <= 1) return 15;
+  if (age <= 2) return 24;
+  return 24 + (age - 2) * 4;
+}
+
+function humanToDog(humanAge) {
+  if (humanAge <= 15) return 1;
+  if (humanAge <= 24) return 2;
+  return 2 + (humanAge - 24) / 4;
+}
+
+function calculate() {
+  const date = document.getElementById("birthdate").value;
+
+  if (!date) {
+    alert("請選擇日期");
+    return;
+  }
+
+  const birth = new Date(date);
+  const today = new Date();
+
+  let age = (today - birth) / (1000 * 60 * 60 * 24 * 365);
+
+  let resultText = "";
+
+  if (mode === "dogToHuman") {
+    const humanAge = dogToHuman(age);
+    resultText = `🐶 狗狗約 ${age.toFixed(1)} 歲\n👤 人類約 ${humanAge.toFixed(0)} 歲`;
+  } else {
+    const dogAge = humanToDog(age);
+    resultText = `👤 人類 ${age.toFixed(1)} 歲\n🐶 狗狗約 ${dogAge.toFixed(1)} 歲`;
+  }
+
+  document.getElementById("result").innerText = resultText;
+
+  localStorage.setItem("date", date);
+  localStorage.setItem("result", resultText);
+}
+
+function clearData() {
+  if (!confirm("確定要清除紀錄嗎？")) return;
+
+  document.getElementById("birthdate").value = "";
+  document.getElementById("result").innerText = "";
+
+  localStorage.clear();
+
+  switchMode("dogToHuman");
+}
+</script>
